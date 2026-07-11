@@ -8,6 +8,7 @@ qmk flash -kb avalanche/v4 -km default
 
 #include QMK_KEYBOARD_H
 #include "os_detection.h"
+#include "transactions.h"
 
 enum layer {
     LAYER_0,
@@ -17,6 +18,12 @@ enum layer {
 
 enum profile_layers { _MAC_BASE = 0, _MAC_FN, _MAC_SYM, _MAC_ADJ, _GAME_BASE, _GAME_FN };
 enum custom_keycodes { PROF_TOGGLE = QK_USER_0 };  // Vial USER00
+
+static uint32_t last_key_timer = 0;
+static uint8_t  split_tap      = 0;
+static void activity_rpc_slave(uint8_t in_len, const void *in, uint8_t out_len, void *out) {
+    if (in_len >= 1) split_tap = ((const uint8_t *)in)[0];
+}
 
 #define FN_1 MO(LAYER_1)
 #define LFN_2 LT(LAYER_2, KC_GRV)
@@ -66,6 +73,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
 #endif
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) last_key_timer = timer_read32();
     if (keycode == PROF_TOGGLE) {
         if (record->event.pressed) {
             uint8_t cur  = get_highest_layer(default_layer_state);
@@ -101,6 +109,18 @@ const rgblight_segment_t* const PROGMEM my_rgb_layers[] = RGBLIGHT_LAYERS_LIST(
 
 void keyboard_post_init_user(void) {
     rgblight_layers = my_rgb_layers;
+    transaction_register_rpc(RPC_ID_KB_ACTIVITY, activity_rpc_slave);
+}
+
+void housekeeping_task_user(void) {
+    if (!is_keyboard_master()) return;
+    uint8_t v = (timer_elapsed32(last_key_timer) < 140) ? 1 : 0;
+    split_tap = v;
+    static uint8_t  last_sent = 0xFF;
+    static uint32_t throttle  = 0;
+    if (v != last_sent && timer_elapsed32(throttle) > 16) {
+        if (transaction_rpc_send(RPC_ID_KB_ACTIVITY, 1, &v)) { last_sent = v; throttle = timer_read32(); }
+    }
 }
 
 layer_state_t default_layer_state_set_user(layer_state_t state) {
