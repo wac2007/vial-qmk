@@ -14,6 +14,9 @@ enum layer {
     LAYER_2,
 };
 
+enum profile_layers { _MAC_BASE = 0, _MAC_FN, _MAC_SYM, _MAC_ADJ, _GAME_BASE, _GAME_FN };
+enum custom_keycodes { PROF_TOGGLE = QK_USER_0 };  // Vial USER00
+
 #define FN_1 MO(LAYER_1)
 #define LFN_2 LT(LAYER_2, KC_GRV)
 #define RFN_2 MO(LAYER_2)
@@ -60,3 +63,15 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
     //                  Encoder 1                                     Encoder 2
 };
 #endif
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == PROF_TOGGLE) {
+        if (record->event.pressed) {
+            uint8_t cur  = get_highest_layer(default_layer_state);
+            uint8_t next = (cur == _GAME_BASE) ? _MAC_BASE : _GAME_BASE;
+            set_single_persistent_default_layer(next);
+        }
+        return false;
+    }
+    return true;
+}
