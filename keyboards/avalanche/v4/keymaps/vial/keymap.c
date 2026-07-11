@@ -78,7 +78,9 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) last_key_timer = timer_read32();
-    if (keycode == PROF_TOGGLE) {
+    // Vial's GUI "USER00" maps to QK_KB_0 (0x7E00); PROF_TOGGLE is QK_USER_0
+    // (0x7E40). Match both so the toggle fires regardless of Vial's range.
+    if (keycode == PROF_TOGGLE || keycode == QK_KB_0) {
         if (record->event.pressed) {
             uint8_t cur  = get_highest_layer(default_layer_state);
             uint8_t next = (cur == _GAME_BASE) ? _MAC_BASE : _GAME_BASE;
