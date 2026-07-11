@@ -9,6 +9,7 @@ qmk flash -kb avalanche/v4 -km default
 #include QMK_KEYBOARD_H
 #include "os_detection.h"
 #include "transactions.h"
+#include "bongo.h"
 
 enum layer {
     LAYER_0,
@@ -150,7 +151,13 @@ static void render_status(void) {
     oled_write_P((m & MOD_MASK_SHIFT) ? PSTR("[S]") : PSTR("[ ]"), false);
     oled_write_P(host_keyboard_led_state().caps_lock ? PSTR(" CAPS") : PSTR("     "), false);
 }
-static void render_bongocat(void) { oled_write_P(PSTR("bongo\n"), false); }  // stub, replaced in Task 12
+static void render_bongocat(void) {
+    static uint8_t  idx = 0;
+    static uint32_t anim = 0;
+    if (timer_elapsed32(anim) > 180) { anim = timer_read32(); idx ^= 1; }
+    if (split_tap) oled_write_raw_P(bongo_tap[idx], BONGO_FRAME_SIZE);
+    else           oled_write_raw_P(bongo_idle[0], BONGO_FRAME_SIZE);
+}
 bool oled_task_user(void) {
     if (is_keyboard_master()) render_status();
     else                      render_bongocat();
