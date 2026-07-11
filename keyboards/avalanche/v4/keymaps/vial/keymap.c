@@ -107,3 +107,33 @@ layer_state_t default_layer_state_set_user(layer_state_t state) {
     rgblight_set_layer_state(0, get_highest_layer(state) == _GAME_BASE);
     return state;
 }
+
+#ifdef OLED_ENABLE
+static void render_status(void) {
+    oled_write_P(PSTR("AVALANCHE v4\n\n"), false);
+    oled_write_P(PSTR("PROFILE: "), false);
+    oled_write_P(get_highest_layer(default_layer_state) == _GAME_BASE ? PSTR("GAMING \n") : PSTR("MAC    \n"), false);
+    oled_write_P(PSTR("OS:      "), false);
+    switch (detected_host_os()) {
+        case OS_MACOS: case OS_IOS: oled_write_P(PSTR("macOS  \n"), false); break;
+        case OS_WINDOWS:            oled_write_P(PSTR("Windows\n"), false); break;
+        case OS_LINUX:              oled_write_P(PSTR("Linux  \n"), false); break;
+        default:                    oled_write_P(PSTR("?      \n"), false); break;
+    }
+    oled_write_P(PSTR("LAYER:   "), false);
+    oled_write_char('0' + get_highest_layer(layer_state), false);
+    oled_write_P(PSTR("\n\n"), false);
+    uint8_t m = get_mods() | get_oneshot_mods();
+    oled_write_P((m & MOD_MASK_CTRL)  ? PSTR("[C]") : PSTR("[ ]"), false);
+    oled_write_P((m & MOD_MASK_ALT)   ? PSTR("[A]") : PSTR("[ ]"), false);
+    oled_write_P((m & MOD_MASK_GUI)   ? PSTR("[G]") : PSTR("[ ]"), false);
+    oled_write_P((m & MOD_MASK_SHIFT) ? PSTR("[S]") : PSTR("[ ]"), false);
+    oled_write_P(host_keyboard_led_state().caps_lock ? PSTR(" CAPS") : PSTR("     "), false);
+}
+static void render_bongocat(void) { oled_write_P(PSTR("bongo\n"), false); }  // stub, replaced in Task 12
+bool oled_task_user(void) {
+    if (is_keyboard_master()) render_status();
+    else                      render_bongocat();
+    return false;   // suppress kb default "Avalanche/Version 4"
+}
+#endif

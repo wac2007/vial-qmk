@@ -16,6 +16,9 @@
 #    define OLED_TIMEOUT 30000
 #endif
 
+#define SPLIT_MODS_ENABLE
+#define SPLIT_LED_STATE_ENABLE
+
 #define VIAL_KEYBOARD_UID {0x58, 0x8C, 0xA2, 0x28, 0x65, 0xFA, 0xE1, 0x58}
 #define VIAL_UNLOCK_COMBO_ROWS { 2, 2 }
 #define VIAL_UNLOCK_COMBO_COLS { 1, 4 }
