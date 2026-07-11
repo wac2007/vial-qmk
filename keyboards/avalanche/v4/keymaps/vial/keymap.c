@@ -7,6 +7,7 @@ qmk flash -kb avalanche/v4 -km default
 */
 
 #include QMK_KEYBOARD_H
+#include "os_detection.h"
 
 enum layer {
     LAYER_0,
@@ -74,4 +75,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
     return true;
+}
+
+bool process_detected_host_os_user(os_variant_t os) {
+    if (os == OS_UNSURE) return true;
+    uint8_t last = (uint8_t)(eeconfig_read_user() & 0xFFu);
+    uint8_t cur  = (uint8_t)os;
+    if (cur != last) {
+        eeconfig_update_user((eeconfig_read_user() & ~0xFFul) | cur);
+        set_single_persistent_default_layer((os == OS_WINDOWS) ? _GAME_BASE : _MAC_BASE);
+    }
+    return true;
+}
+
+void eeconfig_init_user(void) {
+    eeconfig_update_user(0);
 }
