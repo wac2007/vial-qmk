@@ -23,7 +23,10 @@ enum custom_keycodes { PROF_TOGGLE = QK_USER_0 };  // Vial USER00
 static uint32_t last_key_timer = 0;
 static uint8_t  split_tap      = 0;
 static void activity_rpc_slave(uint8_t in_len, const void *in, uint8_t out_len, void *out) {
-    if (in_len >= 1) split_tap = ((const uint8_t *)in)[0];
+    if (in_len >= 1) {
+        split_tap = ((const uint8_t *)in)[0];
+        if (split_tap) oled_on();
+    }
 }
 
 #define FN_1 MO(LAYER_1)
@@ -111,6 +114,7 @@ const rgblight_segment_t* const PROGMEM my_rgb_layers[] = RGBLIGHT_LAYERS_LIST(
 void keyboard_post_init_user(void) {
     rgblight_layers = my_rgb_layers;
     transaction_register_rpc(RPC_ID_KB_ACTIVITY, activity_rpc_slave);
+    rgblight_set_layer_state(0, get_highest_layer(default_layer_state) == _GAME_BASE);
 }
 
 void housekeeping_task_user(void) {
@@ -131,6 +135,7 @@ layer_state_t default_layer_state_set_user(layer_state_t state) {
 
 #ifdef OLED_ENABLE
 static void render_status(void) {
+    oled_set_cursor(0, 0);
     oled_write_P(PSTR("AVALANCHE v4\n\n"), false);
     oled_write_P(PSTR("PROFILE: "), false);
     oled_write_P(get_highest_layer(default_layer_state) == _GAME_BASE ? PSTR("GAMING \n") : PSTR("MAC    \n"), false);
