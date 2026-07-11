@@ -91,3 +91,19 @@ bool process_detected_host_os_user(os_variant_t os) {
 void eeconfig_init_user(void) {
     eeconfig_update_user(0);
 }
+
+const rgblight_segment_t PROGMEM gaming_tint[] = RGBLIGHT_LAYER_SEGMENTS(
+    {0, 4, HSV_RED}, {32, 4, HSV_RED}    // 4 LEDs on each half
+);
+const rgblight_segment_t* const PROGMEM my_rgb_layers[] = RGBLIGHT_LAYERS_LIST(
+    gaming_tint    // index 0
+);
+
+void keyboard_post_init_user(void) {
+    rgblight_layers = my_rgb_layers;
+}
+
+layer_state_t default_layer_state_set_user(layer_state_t state) {
+    rgblight_set_layer_state(0, get_highest_layer(state) == _GAME_BASE);
+    return state;
+}
