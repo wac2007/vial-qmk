@@ -1,8 +1,10 @@
 // Copyright 2022 Will Winder (@winder)
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#define SPLIT_USB_DETECT
-#define SPLIT_USB_TIMEOUT 2500
+// Handedness lives in each half's EEPROM (flash with -bl uf2-split-left/right);
+// keymap.c pins master to the left half. SPLIT_USB_DETECT was dropped: Windows
+// pre-login doesn't enumerate USB in time, so both halves booted as slave.
+#define EE_HANDS
 
 #pragma once
 

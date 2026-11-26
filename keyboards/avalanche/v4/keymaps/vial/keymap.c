@@ -10,6 +10,16 @@ qmk flash -kb avalanche/v4 -km default
 #include "os_detection.h"
 #include "transactions.h"
 #include "bongo.h"
+#include "usb_util.h"
+
+// shortcut: master pinned to the left half (USB cable always on the left). Plugging
+// the right half would make neither side master — move the cable → change this.
+bool is_keyboard_left_impl(void);
+bool is_keyboard_master_impl(void) {
+    bool left = is_keyboard_left_impl();
+    if (!left) usb_disconnect(); // same as the stock impl for the slave
+    return left;
+}
 
 enum layer {
     LAYER_0,
