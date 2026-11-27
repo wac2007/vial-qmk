@@ -11,8 +11,12 @@ only.** Don't define/regenerate the layout here — build layers in the Vial GUI
 
 - **Build:** `qmk compile -kb avalanche/v4 -km vial` (`CONVERT_TO=rp2040_ce` is in
   `rules.mk`) → `.build/avalanche_v4_vial.uf2`.
-- **Flash:** BOOTSEL (`QK_BOOT` / double-tap reset) → `RPI-RP2` mounts → copy the
-  `.uf2` onto it. **It's a split — flash BOTH halves.**
+- **Flash (per half, TRRS unplugged, USB on that half, in BOOTSEL):**
+  `qmk flash -kb avalanche/v4 -km vial -bl uf2-split-left` for the left,
+  `... -bl uf2-split-right` for the right. The `-bl` target bakes the handedness
+  (`EE_HANDS`) into each build — a plain `.uf2` copy no longer sets it.
+- **After every flash, re-import the `.vil`** — Vial's EEPROM magic is a random
+  `BUILD_ID` per compile, so every new build resets the layout.
 - **Rollback:** factory full-flash dump at `~/dotfiles/qmk/firmware/KNOWN-GOOD.uf2`
   (git-ignored; drag onto `RPI-RP2` to restore).
 
@@ -33,6 +37,9 @@ only.** Don't define/regenerate the layout here — build layers in the Vial GUI
   the split (`RPC_ID_KB_ACTIVITY`) so the cat reacts while gaming; wakes the slave
   OLED on tap.
 - `bongo.h` — PROGMEM frames (from `nwii/oledbongocat`).
+- `is_keyboard_master_impl` — **master pinned to the left half** (handedness from
+  `EE_HANDS`). **USB cable always on the left**; plugged into the right, neither
+  half is master.
 
 ## Gotchas
 
@@ -40,8 +47,12 @@ only.** Don't define/regenerate the layout here — build layers in the Vial GUI
 - **Vial `USER00` = `QK_KB_0`**, not `QK_USER_0`; the firmware matches both.
 - `keyboard_post_init_user` and `process_record_user` each **merge several
   features** — keep them single-definition when editing.
-- Raising `DYNAMIC_KEYMAP_LAYER_COUNT` resets Vial EEPROM on first flash → re-import
-  the `.vil`.
+- **Any** new build resets Vial EEPROM (random `BUILD_ID`) → re-import the `.vil`.
+- **Don't bring back `SPLIT_USB_DETECT`.** Windows before first login (and fast
+  boot) doesn't configure USB within the timeout → both halves boot as slave (Bongo
+  Cat on both screens, no keys, can't type the PIN). `SPLIT_WATCHDOG_ENABLE` made it
+  worse (reboot loop, Windows dropped the port). Fixed 2026-11-26 with the pinned
+  left master.
 - Board is **RGBLIGHT underglow only** (no `rgb_matrix`) — no per-key effects.
 
 ## Design & history (our previous work — in the dotfiles repo)
